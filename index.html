@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咖语社 - 精品咖啡产品&咖啡教学</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        :root {
+            --coffee-dark: #4A2C2A;
+            --coffee-main: #8B5A3C;
+            --coffee-light: #D4B89C;
+            --cream: #F8F2E9;
+            --white: #ffffff;
+        }
+        body {
+            background-color: var(--cream);
+            color: var(--coffee-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        /* 导航栏 */
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 999;
+            background: rgba(74, 44, 42, 0.95);
+            padding: 1rem 5%;
+        }
+        .nav-wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            color: var(--coffee-light);
+            font-size: 26px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .nav-list {
+            display: flex;
+            gap: 2.5rem;
+        }
+        .nav-list a {
+            color: var(--cream);
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .nav-list a:hover {
+            color: var(--coffee-light);
+        }
+        .menu-btn {
+            display: none;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        /* 移动端侧边菜单 */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: var(--coffee-dark);
+            z-index: 1000;
+            padding: 60px 30px;
+            transition: right 0.4s ease;
+        }
+        .mobile-menu.open {
+            right: 0;
+        }
+        .mobile-menu a {
+            display: block;
+            color: var(--cream);
+            text-decoration: none;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        .close-menu {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #fff;
+            font-size: 30px;
+            cursor: pointer;
+        }
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+            display: none;
+        }
+        .mask.show {
+            display: block;
+        }
+        /* 轮播Banner */
+        .banner {
+            margin-top: 70px;
+            height: 85vh;
+            overflow: hidden;
+            position: relative;
+        }
+        .slide-item {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1s ease;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding-left: 8%;
+        }
+        .slide-item.active {
+            opacity: 1;
+        }
+        .slide1 {
+            background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085");
+        }
+        .slide2 {
+            background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url("https://images.unsplash.com/photo-1509042239860-f550876bd79f");
+        }
+        .slide3 {
+            background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url("https://images.unsplash.com/photo-1511920170083-d3d9c902d102");
+        }
+        .slide-text h2 {
+            font-size: 52px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        .slide-text p {
+            color: var(--coffee-light);
+            font-size: 20px;
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        .btn {
+            padding: 14px 36px;
+            background: var(--coffee-main);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background: var(--coffee-dark);
+        }
+        /* 通用区块 */
+        section {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-title h3 {
+            font-size: 36px;
+            color: var(--coffee-dark);
+            margin-bottom: 12px;
+        }
+        .section-title span {
+            display: inline-block;
+            width: 80px;
+            height: 3px;
+            background: var(--coffee-main);
+        }
+        /* 商品筛选栏 新增6项 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            align-items: center;
+        }
+        .filter-bar button, .filter-bar select {
+            padding: 8px 16px;
+            border: 1px solid var(--coffee-main);
+            background: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--coffee-dark);
+        }
+        .filter-bar button.active {
+            background: var(--coffee-main);
+            color: white;
+        }
+        /* 产品展示区 */
+        .product-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+            gap: 30px;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(74,44,42,0.1);
+            transition: 0.4s;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(74,44,42,0.15);
+        }
+        .product-img {
+            height: 220px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 20px;
+        }
+        .product-info h4 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .product-info .price {
+            color: var(--coffee-main);
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        /* 商品弹窗 新增1项 */
+        .product-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .product-modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            max-width: 900px;
+            width: 100%;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #333;
+        }
+        .modal-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-text {
+            padding: 40px 30px;
+        }
+        .modal-text h3 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .modal-price {
+            font-size: 26px;
+            color: var(--coffee-main);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        /* 咖啡教学专区 新增2项视频嵌入 */
+        .learn-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
+            gap: 35px;
+        }
+        .learn-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .learn-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+        }
+        .video-box {
+            width: 100%;
+            height: 220px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        .learn-text {
+            padding: 24px;
+        }
+        .learn-text h4 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        .learn-text ol {
+            padding-left: 20px;
+            margin-top: 10px;
+            color: #555;
+        }
+        .learn-text li {
+            margin: 8px 0;
+        }
+        /* 预约板块 */
+        .book-area {
+            background: var(--coffee-dark);
+            margin: 0 -5%;
+            padding: 80px 5%;
+            color: #fff;
+        }
+        .book-wrap {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .book-wrap h3 {
+            font-size: 34px;
+            margin-bottom: 20px;
+        }
+        .form-item {
+            margin: 16px 0;
+        }
+        .form-item input, .form-item select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 6px;
+            border: none;
+            font-size: 16px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--coffee-light);
+            color: var(--coffee-dark);
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .submit-btn:hover {
+            background: #fff;
+        }
+        /* 页脚 */
+        footer {
+            background: #2c1a19;
+            color: #ccc;
+            text-align: center;
+            padding: 40px 5%;
+        }
+        /* 移动端适配 */
+        @media(max-width:768px) {
+            .nav-list {
+                display: none;
+            }
+            .menu-btn {
+                display: block;
+            }
+            .slide-text h2 {
+                font-size: 32px;
+            }
+            section {
+                padding: 50px 5%;
+            }
+            .modal-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 移动端遮罩 -->
+    <div class="mask"></div>
+    <!-- 移动端侧边菜单 -->
+    <div class="mobile-menu">
+        <span class="close-menu">×</span>
+        <a href="#home">首页</a>
+        <a href="#product">咖啡产品</a>
+        <a href="#learn">咖啡教学</a>
+        <a href="#book">预约体验</a>
+        <a href="#about">关于我们</a>
+    </div>
+
+    <!-- 导航栏 -->
+    <header>
+        <div class="nav-wrap">
+            <a href="#" class="logo">咖语社 COFFEE</a>
+            <nav class="nav-list">
+                <a href="#home">首页</a>
+                <a href="#product">咖啡产品</a>
+                <a href="#learn">咖啡教学</a>
+                <a href="#book">预约体验</a>
+                <a href="#about">关于我们</a>
+            </nav>
+            <div class="menu-btn">☰</div>
+        </div>
+    </header>
+
+    <!-- 轮播Banner -->
+    <div class="banner" id="home">
+        <div class="slide-item slide1 active">
+            <div class="slide-text">
+                <h2>甄选全球精品咖啡豆</h2>
+                <p>严选单一产地豆源，新鲜烘焙，还原咖啡本真风味</p>
+                <a href="#product" class="btn">浏览产品</a>
+            </div>
+        </div>
+        <div class="slide-item slide2">
+            <div class="slide-text">
+                <h2>零基础咖啡教学课堂</h2>
+                <p>手冲、意式、冷萃全覆盖，专业导师手把手教学</p>
+                <a href="#learn" class="btn">学习咖啡</a>
+            </div>
+        </div>
+        <div class="slide-item slide3">
+            <div class="slide-text">
+                <h2>线下体验课限时预约</h2>
+                <p>到店实操，免费品鉴多款精品咖啡</p>
+                <a href="#book" class="btn">立即预约</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 咖啡产品展示（新增筛选排序） -->
+    <section id="product">
+        <div class="section-title">
+            <h3>精品咖啡产品</h3>
+            <span></span>
+        </div>
+        <!-- 筛选栏 6.商品分类筛选、价格排序 -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-type="all">全部商品</button>
+            <button class="filter-btn" data-type="bean">咖啡豆</button>
+            <button class="filter-btn" data-type="tool">咖啡器具</button>
+            <select id="sort-price">
+                <option value="default">默认排序</option>
+                <option value="asc">价格从低到高</option>
+                <option value="desc">价格从高到低</option>
+            </select>
+        </div>
+        <div class="product-box" id="productContainer">
+            <div class="product-card" data-type="bean" data-price="89" data-img="https://images.unsplash.com/photo-1559056199-641a0ac8b55e" data-name="埃塞俄比亚 耶加雪菲" data-desc="花香果酸｜浅烘单品豆 227g，柑橘花香突出，酸甜干净，适合手冲萃取。">
+                <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e" alt="埃塞俄比亚咖啡豆" class="product-img">
+                <div class="product-info">
+                    <h4>埃塞俄比亚 耶加雪菲</h4>
+                    <p>花香果酸｜浅烘单品豆 227g</p>
+                    <div class="price">¥89</div>
+                </div>
+            </div>
+            <div class="product-card" data-type="tool" data-price="199" data-img="https://images.unsplash.com/photo-1544787219-7f47ccb76574" data-name="入门手冲咖啡套装" data-desc="含陶瓷滤杯、玻璃分享壶、细口控温壶、原木滤纸，新手一步到位全套器具。">
+                <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574" alt="手冲套装" class="product-img">
+                <div class="product-info">
+                    <h4>入门手冲咖啡套装</h4>
+                    <p>滤杯+分享壶+细口壶+滤纸全套</p>
+                    <div class="price">¥199</div>
+                </div>
+            </div>
+            <div class="product-card" data-type="tool" data-price="129" data-img="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6" data-name="专业手摇磨豆机" data-desc="不锈钢锥形刀盘，20档粗细可调，小巧便携，居家外出都适用。">
+                <img src="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6" alt="手摇磨豆机" class="product-img">
+                <div class="product-info">
+                    <h4>专业手摇磨豆机</h4>
+                    <p>不锈钢刀盘 粗细可调</p>
+                    <div class="price">¥129</div>
+                </div>
+            </div>
+            <div class="product-card" data-type="bean" data-price="79" data-img="https://images.unsplash.com/photo-1572119865059-eb2f3d4c4982" data-name="哥伦比亚 蕙兰" data-desc="平衡坚果甜｜中度烘焙 227g，醇厚顺滑，低酸，适合日常饮用。">
+                <img src="https://images.unsplash.com/photo-1572119865059-eb2f3d4c4982" alt="哥伦比亚咖啡豆" class="product-img">
+                <div class="product-info">
+                    <h4>哥伦比亚 蕙兰</h4>
+                    <p>平衡坚果甜｜中度烘焙 227g</p>
+                    <div class="price">¥79</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 商品详情弹窗 1.商品弹窗详情 -->
+    <div class="product-modal" id="productModal">
+        <span class="close-modal">×</span>
+        <div class="modal-content">
+            <img class="modal-img" id="modalImg" src="" alt="">
+            <div class="modal-text">
+                <h3 id="modalName"></h3>
+                <div class="modal-price" id="modalPrice"></div>
+                <p id="modalDesc"></p>
+                <button class="btn" style="margin-top:30px;">立即购买</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 咖啡教学专区 2.教学视频嵌入 -->
+    <section id="learn">
+        <div class="section-title">
+            <h3>咖啡入门教学</h3>
+            <span></span>
+        </div>
+        <div class="learn-wrap">
+            <div class="learn-card">
+                <div class="video-box">
+                    手冲教学视频（可嵌入B站/YouTube链接）
+                </div>
+                <div class="learn-text">
+                    <h4>手冲咖啡教程</h4>
+                    <p>干净柔和，新手首选萃取方式</p>
+                    <ol>
+                        <li>研磨咖啡豆至细砂糖粗细</li>
+                        <li>温杯润湿滤纸，放入15g咖啡粉</li>
+                        <li>30ml水闷蒸30秒释放二氧化碳</li>
+                        <li>分段注水至总水量240ml，2分钟完成萃取</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="learn-card">
+                <div class="video-box">
+                    意式浓缩&拉花教学视频
+                </div>
+                <div class="learn-text">
+                    <h4>意式浓缩教程</h4>
+                    <p>浓郁基底，拿铁卡布核心</p>
+                    <ol>
+                        <li>18g中深烘细研磨咖啡粉布粉压粉</li>
+                        <li>9bar压力萃取，出液时间25-30秒</li>
+                        <li>标准出液36ml浓缩咖啡</li>
+                        <li>可直接饮用或搭配牛奶制作奶咖</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="learn-card">
+                <div class="video-box">
+                    冷萃咖啡制作教学视频
+                </div>
+                <div class="learn-text">
+                    <h4>冷萃咖啡教程</h4>
+                    <p>低酸顺滑，夏日必备</p>
+                    <ol>
+                        <li>粉水比例1:10，粗研磨咖啡粉</li>
+                        <li>冰水浸泡密封，冷藏10-12小时</li>
+                        <li>滤网过滤掉咖啡粉渣</li>
+                        <li>加冰块、牛奶或糖浆饮用</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 预约体验 -->
+    <div class="book-area" id="book">
+        <div class="book-wrap">
+            <h3>预约线下咖啡体验课</h3>
+            <p style="margin-bottom:30px;">填写信息，我们将第一时间联系您安排课程</p>
+            <form>
+                <div class="form-item">
+                    <input type="text" placeholder="您的姓名" required>
+                </div>
+                <div class="form-item">
+                    <input type="tel" placeholder="联系电话" required>
+                </div>
+                <div class="form-item">
+                    <select>
+                        <option>选择课程：手冲体验课</option>
+                        <option>选择课程：意式拉花课</option>
+                        <option>选择课程：冷萃制作课</option>
+                        <option>选择课程：全套精品品鉴课</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <input type="date">
+                </div>
+                <button class="submit-btn">提交预约</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 关于我们 -->
+    <section id="about">
+        <div class="section-title">
+            <h3>关于咖语社</h3>
+            <span></span>
+        </div>
+        <div style="max-width:800px;margin:0 auto;text-align:center;font-size:18px;color:#555;line-height:1.8;">
+            <p>咖语社成立于2018年，专注精品咖啡零售与咖啡教学。我们直采全球产区咖啡豆，自有烘焙工坊，同时开设面向零基础爱好者的线下咖啡课堂。</p>
+            <br>
+            <p>从咖啡豆选购、器具搭配到完整萃取技巧，专业咖啡师全程教学，无论是居家自制咖啡，还是系统学习咖啡技能，都能在这里找到适合你的方案。</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>咖语社 COFFEE © 2026 版权所有 | 精品咖啡产品&专业咖啡教学</p>
+    </footer>
+
+    <script>
+        // ========== 1.移动端侧边菜单 ==========
+        const menuBtn = document.querySelector('.menu-btn');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const closeMenu = document.querySelector('.close-menu');
+        const mask = document.querySelector('.mask');
+        const mobileLinks = document.querySelectorAll('.mobile-menu a');
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            mask.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenuFunc() {
+            mobileMenu.classList.remove('open');
+            mask.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        menuBtn.addEventListener('click', openMenu);
+        closeMenu.addEventListener('click', closeMenuFunc);
+        mask.addEventListener('click', closeMenuFunc);
+        mobileLinks.forEach(link=>{
+            link.addEventListener('click',closeMenuFunc);
+        })
+
+        // ========== 轮播自动切换 ==========
+        const slides = document.querySelectorAll('.slide-item');
+        let index = 0;
+        function autoSlide() {
+            slides[index].classList.remove('active');
+            index = (index + 1) % slides.length;
+            slides[index].classList.add('active');
+        }
+        setInterval(autoSlide, 5000);
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // ========== 1.商品弹窗详情 ==========
+        const productModal = document.getElementById('productModal');
+        const closeModal = document.querySelector('.close-modal');
+        const modalImg = document.getElementById('modalImg');
+        const modalName = document.getElementById('modalName');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalDesc = document.getElementById('modalDesc');
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card=>{
+            card.addEventListener('click',()=>{
+                const img = card.dataset.img;
+                const name = card.dataset.name;
+                const price = card.dataset.price;
+                const desc = card.dataset.desc;
+                modalImg.src = img;
+                modalName.innerText = name;
+                modalPrice.innerText = '¥'+price;
+                modalDesc.innerText = desc;
+                productModal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            })
+        })
+        closeModal.addEventListener('click',()=>{
+            productModal.classList.remove('show');
+            document.body.style.overflow = '';
+        })
+        productModal.addEventListener('click',(e)=>{
+            if(e.target === productModal){
+                productModal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        })
+
+        // ========== 6.商品分类筛选 + 价格排序 ==========
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const sortSelect = document.getElementById('sort-price');
+        const container = document.getElementById('productContainer');
+        let currentType = 'all';
+        function renderProducts(){
+            const cards = Array.from(document.querySelectorAll('.product-card'));
+            let filtered = cards;
+            // 分类筛选
+            if(currentType !== 'all'){
+                filtered = cards.filter(item=>item.dataset.type === currentType);
+            }
+            // 价格排序
+            const sortVal = sortSelect.value;
+            if(sortVal === 'asc'){
+                filtered.sort((a,b)=>Number(a.dataset.price)-Number(b.dataset.price));
+            }else if(sortVal === 'desc'){
+                filtered.sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
+            }
+            // 重新渲染DOM
+            container.innerHTML = '';
+            filtered.forEach(card=>container.appendChild(card));
+        }
+        // 分类点击
+        filterBtns.forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                filterBtns.forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                currentType = btn.dataset.type;
+                renderProducts();
+            })
+        })
+        // 排序切换
+        sortSelect.addEventListener('change',renderProducts);
+    </script>
+</body>
+</html>
